@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Unlock My Heart 💖</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      background: linear-gradient(135deg, #ffd6e0, #ffe6f2, #ffcce0);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .container {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+      text-align: center;
+      max-width: 480px;
+      width: 90%;
+      position: relative;
+      z-index: 2;
+      max-height: 90vh;
+      overflow-y: auto; /* Make scrollable */
+    }
+    h1 {
+      font-size: 28px;
+      color: #e60073;
+      margin-bottom: 15px;
+    }
+    #promise-page { display: block; }
+    #game-page, #reward-page { display: none; }
+    .heart {
+      position: absolute;
+      color: #ff4d88;
+      font-size: 18px;
+      animation: float 6s infinite;
+      opacity: 0.6;
+    }
+    @keyframes float {
+      0% { transform: translateY(100vh) scale(0.6); opacity: 0.7; }
+      100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+    }
+    input[type="text"] {
+      padding: 12px;
+      font-size: 18px;
+      border: 2px solid #ff80bf;
+      border-radius: 12px;
+      text-align: center;
+      width: 80%;
+      margin-top: 10px;
+    }
+    button {
+      background: #ff4d88;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      margin: 10px 5px;
+      border-radius: 15px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.3s;
+    }
+    button:hover { background: #e60073; }
+    .clue-btn {
+      background: #ff99cc;
+      font-size: 14px;
+    }
+    .clue {
+      display: none;
+      font-size: 14px;
+      color: #444;
+      margin-top: 5px;
+    }
+    #feedback {
+      font-size: 18px;
+      margin-top: 10px;
+    }
+    #timer {
+      font-size: 16px;
+      margin-bottom: 10px;
+      color: #e60073;
+    }
+    #reward-tiers {
+      text-align: left;
+      margin: 15px 0;
+      font-size: 16px;
+    }
+    #reward-tiers li { margin: 5px 0; }
+    .highlight { font-weight: bold; color: #e60073; }
+  </style>
+</head>
+<body>
+
+  <!-- Floating hearts -->
+  <div id="hearts"></div>
+
+  <!-- Promise Page -->
+  <div class="container" id="promise-page">
+    <h1>💕 Unlock My Heart Bujju 💕</h1>
+    <p>No checking dates, no photos, no chats 📵<br>
+       Only pure thinking and love ✨<br>
+       Do you pinky promise? 🤞</p>
+    <button onclick="startGame()">Yes, I Promise 💝</button>
+    <button onclick="sadResponse()">No 😢</button>
+    <p id="sad-msg" style="color:#e60073; display:none; margin-top:10px;">
+      Aww bujju don’t make me sad 💔
+    </p>
+  </div>
+
+  <!-- Game Page -->
+  <div class="container" id="game-page">
+    <h1>Unlock My Heart Bujju 💕</h1>
+    <div id="timer">⏱️ Time: 00:00</div>
+    <div id="question"></div>
+    <div id="clues"></div>
+    <input type="text" id="answer" placeholder="">
+    <br>
+    <button onclick="checkAnswer()">Unlock 🔓</button>
+    <p id="feedback"></p>
+  </div>
+
+  <!-- Reward Page -->
+  <div class="container" id="reward-page">
+    <h1>🎉 Congratulations bujju! 💖</h1>
+    <div id="reward-tiers">
+      <p>🎁 Reward Summary:</p>
+      <ul>
+        <li>Complete under < 3 min → Amazing reward ✨</li>
+        <li>Complete under < 6 min → Great reward 🎉</li>
+        <li>Complete under < 9 min → Chocolate 🍫</li>
+        <li>Complete ≥ 10 min → All my love ❤️</li>
+      </ul>
+    </div>
+    <p id="reward-message"></p>
+    <div id="reward-buttons">
+      <button id="read-heart-btn">💖 Read My Heart</button>
+      <button id="retake-btn">🔄 Retake the Test</button>
+    </div>
+  </div>
+
+<script>
+  // Floating hearts
+  function createHearts() {
+    const hearts = document.getElementById("hearts");
+    setInterval(() => {
+      const heart = document.createElement("div");
+      heart.className = "heart";
+      heart.innerHTML = "❤️";
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.fontSize = Math.random() * 20 + 15 + "px";
+      heart.style.animationDuration = (3 + Math.random() * 5) + "s";
+      hearts.appendChild(heart);
+      setTimeout(() => heart.remove(), 6000);
+    }, 600);
+  }
+  createHearts();
+
+  const wrongMessages = [
+    "Bujju, try once more! You have all my love 💖",
+    "Take my hug 🤗 and try again!",
+    "Don't give up bujju! 💕",
+    "Aww, almost there 😘, try again!",
+    "You got this bujju! ❤️ Give it another shot!"
+  ];
+
+  const questions = [
+    { q: "1) When is my birthday? 🎂", ans: "09/04/2004", placeholder: "dd/mm/yyyy", clues: ["It’s in April 🌸", "Uk it bujju yenuk open madtheya helu clue katthe 💕"] },
+    { q: "2) After how many years did I say I’ll come back from abroad to keep you happiest forever? 🌍❤️", ans: "5", placeholder: "Enter your answer", clues: ["It’s not too long, not too short ✈️", "One hand’s fingers ✋"] },
+    { q: "3) When did I meet the most beautiful and wonderful person my heart needed? 💞", ans: "12/08/2022", placeholder: "dd/mm/yyyy", clues: ["It was in 2022 🗓️", "The day i mett u kane💕"] },
+    { q: "4) When did we recently meet? (No checking phone/photos 😏)", ans: "23/08/2025", placeholder: "dd/mm/yyyy", clues: ["It was in August 🍃", "Date in btw 20-25 try madu❤️"] },
+    { q: "5) What’s my favourite number, the one I’m emotionally connected to? 🔢", ans: "6959", placeholder: "Enter your answer", clues: ["It has 4 digits nd first number is kind off 18+ ✨", "It’s someone’s roll number whom I love the most 💖"] }
+  ];
+
+  let current = 0;
+  let startTime, timerInterval;
+
+  function sadResponse() { document.getElementById("sad-msg").style.display = "block"; }
+
+  function startGame() {
+    document.getElementById("promise-page").style.display = "none";
+    document.getElementById("game-page").style.display = "block";
+    startTime = new Date();
+    timerInterval = setInterval(updateTimer, 1000);
+    loadQuestion();
+  }
+
+  function updateTimer() {
+    const now = new Date();
+    const diff = Math.floor((now - startTime)/1000);
+    const minutes = String(Math.floor(diff/60)).padStart(2,'0');
+    const seconds = String(diff % 60).padStart(2,'0');
+    document.getElementById("timer").innerText = `⏱️ Time: ${minutes}:${seconds}`;
+  }
+
+  function parseDateString(s) {
+    if (!s) return null;
+    const parts = s.split(/\D+/).filter(Boolean);
+    if (parts.length === 3) return { d: parseInt(parts[0]), m: parseInt(parts[1]), y: parseInt(parts[2]) };
+    const digits = s.replace(/\D/g, '');
+    if (digits.length === 8) return { d: parseInt(digits.slice(0,2)), m: parseInt(digits.slice(2,4)), y: parseInt(digits.slice(4)) };
+    return null;
+  }
+
+  function isCorrectInput(userInput, expected) {
+    const u = (userInput || '').trim();
+    const e = (expected || '').trim();
+    const expDate = parseDateString(e);
+    if (expDate) {
+      const userDate = parseDateString(u);
+      if (!userDate) return false;
+      return expDate.d === userDate.d && expDate.m === userDate.m && expDate.y === userDate.y;
+    }
+    const uNum = parseInt(u.replace(/\D/g, ''), 10);
+    const eNum = parseInt(e.replace(/\D/g, ''), 10);
+    if (!isNaN(uNum) && !isNaN(eNum)) return uNum === eNum;
+    return u === e;
+  }
+
+  function loadQuestion() {
+    if (current < questions.length) {
+      const q = questions[current];
+      document.getElementById("question").innerText = q.q;
+      document.getElementById("answer").placeholder = q.placeholder;
+      const optionsDiv = document.getElementById("clues");
+      optionsDiv.innerHTML = "";
+      q.clues.forEach((clue, i) => {
+        const btn = document.createElement("button");
+        btn.className = "clue-btn";
+        btn.innerText = `Show Clue ${i+1}`;
+        btn.addEventListener("click", () => {
+          document.getElementById(`clue-${current}-${i}`).style.display = "block";
+          btn.disabled = true;
+        });
+        optionsDiv.appendChild(btn);
+        const p = document.createElement("p");
+        p.className = "clue";
+        p.id = `clue-${current}-${i}`;
+        p.innerText = clue;
+        optionsDiv.appendChild(p);
+      });
+      document.getElementById("answer").value = "";
+      document.getElementById("feedback").innerText = "";
+    } else { showRewardPage(); }
+  }
+
+  function checkAnswer() {
+    const raw = document.getElementById("answer").value;
+    const q = questions[current];
+    if (isCorrectInput(raw, q.ans)) {
+      document.getElementById("feedback").innerText = "✅ Correct! Heart unlocked 💖";
+      setTimeout(() => { current++; loadQuestion(); }, 800);
+    } else {
+      const msg = wrongMessages[Math.floor(Math.random()*wrongMessages.length)];
+      document.getElementById("feedback").innerText = `❌ ${msg}`;
+    }
+  }
+
+  function showRewardPage() {
+    clearInterval(timerInterval);
+    const now = new Date();
+    const totalSeconds = Math.floor((now - startTime)/1000);
+
+    document.getElementById("game-page").style.display = "none";
+    document.getElementById("reward-page").style.display = "block";
+
+    const rewardButtonsDiv = document.getElementById("reward-buttons");
+    rewardButtonsDiv.innerHTML = "";
+
+    const readHeartBtn = document.createElement("button");
+    readHeartBtn.innerText = "💖 Read My Heart";
+    readHeartBtn.onclick = () => {
+      document.getElementById("reward-message").innerHTML = 
+      `💌 Hehehe 😘, enond chik effort nan bujju kopa/bejar madkond malkond yedlu anta, nen pakdalli ededre nija neng massage madi neng bekadeu pat anta eskond banduu neng chanag comfort madi malgstedha kane bujju aadre yen maadle doora edeya 😢 bujjju thumba chanagg nodkolthene kane nenna kushi aage edoo ast kushii nang yendarlu baralla, nen andre thumba thumba thumba thumbaa preethi bujju yavaglu kushi kushi aage eru kane e nen yatish nenna yavagu kushi aage edoke try madthane, i hope this chik effort made u smile kane, Yatish lovesss u bujju 💖. Screenshot kalsu for reward ya!`;
+      readHeartBtn.disabled = true;
+    };
+    rewardButtonsDiv.appendChild(readHeartBtn);
+
+    const retakeBtn = document.createElement("button");
+    retakeBtn.innerText = "🔄 Retake the Test";
+    retakeBtn.onclick = () => location.reload();
+    rewardButtonsDiv.appendChild(retakeBtn);
+
+    let tierMsg = "";
+    if(totalSeconds < 180) tierMsg = "✨ Reward: Completed under 3 min!";
+    else if(totalSeconds < 360) tierMsg = "🎉 Reward: Completed under 6 min!";
+    else if(totalSeconds < 540) tierMsg = "🍫 Reward: Completed under 9 min!";
+    else tierMsg = "❤️ Reward: Completed ≥ 10 min!";
+    document.getElementById("reward-tiers").innerHTML += `<p class="highlight">${tierMsg}</p>`;
+  }
+</script>
+</body>
+</html>
